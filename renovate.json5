@@ -1,0 +1,13 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  // config:best-practices は使わない。npm の待ち日数を「3日」とする規則が含まれ、下の「7日」より優先されるため
+  extends: ["config:recommended", ":pinAllExceptPeerDependencies", ":maintainLockFilesWeekly"],
+  // 公開から7日たつまで更新を提案しない（乗っ取られたパッケージが発覚するまでの猶予）。
+  // 間接的な依存には .npmrc の min-release-age が効く。日数を変えるときは両方を合わせる。
+  minimumReleaseAge: "7 days",
+  internalChecksFilter: "strict",
+  // 既知の脆弱性の修正は、7日を待たずに提案される。
+  // .npmrc の制限でロックファイルの更新に失敗したときは、README の手順で例外として入れる
+  osvVulnerabilityAlerts: true,
+  automerge: false,
+}

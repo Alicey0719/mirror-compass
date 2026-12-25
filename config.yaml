@@ -1,0 +1,101 @@
+# ミラーの向き先。編集して main に push すると反映される。クライアント側の変更は不要。
+#
+# - mirrors は上から順に優先される。公式（official）は、書かなくても必ず最後に使われる。
+# - 停止中・同期遅れのミラーは自動で外れ、復旧すれば自動で戻る。
+# - 内容に誤りがあるときや、無料プランの枠に収まらないときは、デプロイ前の検査で止まる。
+
+# 定期実行はしない。サーバから問い合わせが来たとき、前回の確認から下の時間が過ぎていれば確認する。
+probe:
+  official_interval: 30m   # 公式の確認結果を使い回す時間
+  mirror_interval: 90m     # ミラーの確認結果を使い回す時間
+  timeout: 10s             # 10s まで
+  max_conns_per_host: 4    # 同じホストへの同時接続数
+
+distros:
+  rocky:
+    type: rpm
+    path: "{release}/{repo}/{arch}/os"
+    arches: [x86_64]
+    releases:
+      "8": [BaseOS, AppStream, PowerTools, extras, security]
+      "9": [BaseOS, AppStream, CRB, extras, security]
+      "10": [BaseOS, AppStream, CRB, extras, security]
+    official: https://dl.rockylinux.org/pub/rocky
+    mirrors:
+      - { name: iij, url: https://ftp.iij.ad.jp/pub/linux/rocky }
+      - { name: icscoe, url: https://ftp.udx.icscoe.jp/Linux/rocky }
+      - { name: riken, url: https://ftp.riken.jp/Linux/rocky }
+      - { name: jaist, url: https://ftp.jaist.ac.jp/pub/Linux/rocky }
+
+  alma:
+    type: rpm
+    path: "{release}/{repo}/{arch}/os"
+    arches: [x86_64]
+    releases:
+      "8": [BaseOS, AppStream, PowerTools, extras]
+      "9": [BaseOS, AppStream, CRB, extras]
+      "10": [BaseOS, AppStream, CRB, extras]
+    official: https://repo.almalinux.org/almalinux
+    mirrors:
+      - { name: iij, url: https://ftp.iij.ad.jp/pub/linux/almalinux }
+      - { name: icscoe, url: https://ftp.udx.icscoe.jp/Linux/almalinux }
+      # RIKEN は停止中でパスを確認できていない（2026-12-26）。違っていれば error になり、案内されない
+      - { name: riken, url: https://ftp.riken.jp/Linux/almalinux }
+      - { name: jaist, url: https://ftp.jaist.ac.jp/pub/Linux/almalinux }
+      # 次点: 筑波 WIDE
+      # - { name: wide, url: https://ftp.tsukuba.wide.ad.jp/Linux/almalinux }
+
+  epel:
+    type: rpm
+    path: "{release}/Everything/{arch}"
+    arches: [x86_64]
+    releases:
+      "8": [epel]
+      "9": [epel]
+      "10": [epel]
+    official: https://dl.fedoraproject.org/pub/epel
+    # dl.fedoraproject.org はボット対策で Workers からの確認を拒むため、
+    # 公式のハッシュは Fedora の metalink サービスから取る
+    official_metalink: "https://mirrors.fedoraproject.org/metalink?repo={repo}-{release}&arch={arch}"
+    mirrors:
+      - { name: iij, url: https://ftp.iij.ad.jp/pub/linux/Fedora/epel }
+      - { name: icscoe, url: https://ftp.udx.icscoe.jp/Linux/Fedora/epel }
+      - { name: riken, url: https://ftp.riken.jp/Linux/fedora/epel } # パス未確認
+      - { name: jaist, url: https://ftp.jaist.ac.jp/pub/Linux/Fedora/epel }
+      # - { name: wide, url: https://ftp.tsukuba.wide.ad.jp/Linux/fedora/epel }
+
+  ubuntu:
+    type: deb
+    releases:
+      jammy: [jammy, jammy-updates, jammy-security, jammy-backports]
+      noble: [noble, noble-updates, noble-security, noble-backports]
+      resolute: [resolute, resolute-updates, resolute-security, resolute-backports]
+    official: https://archive.ubuntu.com/ubuntu
+    mirrors:
+      - { name: iij, url: https://ftp.iij.ad.jp/pub/linux/ubuntu/archive }
+      - { name: icscoe, url: https://ftp.udx.icscoe.jp/Linux/ubuntu }
+      - { name: riken, url: https://ftp.riken.jp/Linux/ubuntu } # パス未確認
+      - { name: jaist, url: https://ftp.jaist.ac.jp/pub/Linux/ubuntu }
+      # - { name: wide, url: https://ftp.tsukuba.wide.ad.jp/Linux/ubuntu }
+
+  debian:
+    type: deb
+    releases:
+      bookworm: [bookworm, bookworm-updates, bookworm-backports]
+      trixie: [trixie, trixie-updates, trixie-backports]
+    official: https://deb.debian.org/debian
+    mirrors:
+      - { name: iij, url: https://ftp.iij.ad.jp/pub/linux/debian }
+      - { name: icscoe, url: https://ftp.udx.icscoe.jp/Linux/debian }
+      - { name: riken, url: https://ftp.riken.jp/Linux/debian/debian } # パス未確認
+      - { name: jaist, url: https://ftp.jaist.ac.jp/pub/Linux/debian }
+      # - { name: wide, url: https://ftp.tsukuba.wide.ad.jp/Linux/debian }
+
+  # Debian のセキュリティ更新は、上記のミラーでは配布されていないため公式のみ
+  debian-security:
+    type: deb
+    releases:
+      bookworm: [bookworm-security]
+      trixie: [trixie-security]
+    official: https://security.debian.org/debian-security
+    mirrors: []

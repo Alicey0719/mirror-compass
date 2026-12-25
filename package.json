@@ -1,0 +1,30 @@
+{
+  "name": "mirror-compass",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.21.3",
+  "devEngines": {
+    "packageManager": {
+      "name": "npm",
+      "version": ">=11.17.0",
+      "onFail": "error"
+    }
+  },
+  "scripts": {
+    "check": "tsc --noEmit && vitest run",
+    "test": "vitest run",
+    "dev": "wrangler dev --infer-origin-from-routes=false",
+    "deploy": "npm run check && wrangler deploy"
+  },
+  "dependencies": {
+    "hono": "5.0.3",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "@types/node": "22.20.8",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.176.0"
+  }
+}

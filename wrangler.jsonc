@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mirror-compass",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "routes": [
+    {
+      "pattern": "mirrorlist.alicey.dev",
+      "custom_domain": true
+    }
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  // config.yaml を文字列として同梱する
+  "rules": [
+    {
+      "type": "Text",
+      "globs": [
+        "**/*.yaml"
+      ],
+      "fallthrough": true
+    }
+  ],
+  // 状態の保存先。id を書かなければ、初回デプロイ時に作られる
+  "kv_namespaces": [
+    {
+      "binding": "STATE"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
