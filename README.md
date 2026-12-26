@@ -54,22 +54,27 @@ Preview Builds を必ずオフにするのは、ビルド環境に Cloudflare �
 
 ## 各サーバの設定
 
-元に戻せるよう、先にファイルを控えておきます。
+元に戻せるよう、先にファイルを控えておきます。コマンドはすべて bash 用です。fish など別の shell を使っているときは、先に `bash` を実行してください。
 
 ### Rocky Linux 8 / 9 / 10
 
 ```sh
-HOST=mirrorlist.alicey.dev
 sudo cp -a /etc/yum.repos.d /root/yum.repos.d.bak
-sudo sed -i -E "/repo=(BaseOS|AppStream|CRB|PowerTools|extras|security)-[\$]releasever([\$]rltype)?\$/ s#^(mirrorlist|metalink)=https://mirrors\.rockylinux\.org/(mirrorlist|metalink)#metalink=https://$HOST/metalink/rocky#" /etc/yum.repos.d/[Rr]ocky*.repo
+sudo sed -i -E "/repo=(BaseOS|AppStream|CRB|PowerTools|extras|security)-[\$]releasever([\$]rltype)?\$/ s#^(mirrorlist|metalink)=https://mirrors\.rockylinux\.org/(mirrorlist|metalink)#metalink=https://mirrorlist.alicey.dev/metalink/rocky#" /etc/yum.repos.d/[Rr]ocky*.repo
+```
+
+`baseurl=` で特定のミラーに固定しているサーバは、上のコマンドでは変わりません。代わりに次を使います。
+
+```sh
+sudo cp -a /etc/yum.repos.d /root/yum.repos.d.bak
+sudo sed -i -E 's#^baseurl=https?://.*/[$]releasever/(BaseOS|AppStream|CRB|PowerTools|extras|security)/[$]basearch/os/?$#metalink=https://mirrorlist.alicey.dev/metalink/rocky?repo=\1-$releasever\&arch=$basearch#' /etc/yum.repos.d/*ocky*.repo
 ```
 
 ### AlmaLinux 8 / 9 / 10
 
 ```sh
-HOST=mirrorlist.alicey.dev
 sudo cp -a /etc/yum.repos.d /root/yum.repos.d.bak
-sudo sed -i -E "s#^mirrorlist=https://mirrors\.almalinux\.org/mirrorlist/[\$]releasever/(baseos|appstream|crb|powertools|extras)\$#metalink=https://$HOST/metalink/alma?repo=\1-\$releasever\&arch=\$basearch#" /etc/yum.repos.d/almalinux*.repo
+sudo sed -i -E "s#^mirrorlist=https://mirrors\.almalinux\.org/mirrorlist/[\$]releasever/(baseos|appstream|crb|powertools|extras)\$#metalink=https://mirrorlist.alicey.dev/metalink/alma?repo=\1-\$releasever\&arch=\$basearch#" /etc/yum.repos.d/almalinux*.repo
 ```
 
 ### Rocky / AlmaLinux のメタデータの署名を検証する（強く推奨）
@@ -86,20 +91,24 @@ EPEL は署名付きのメタデータを配布していないため、対象外
 ### EPEL
 
 ```sh
-HOST=mirrorlist.alicey.dev
-sudo sed -i -E "s#^metalink=https://mirrors\.fedoraproject\.org/metalink\?repo=(epel-([\$]releasever|[0-9]+)[^&-]*)&arch=[\$]basearch.*#metalink=https://$HOST/metalink/epel?repo=\1\&arch=\$basearch#" /etc/yum.repos.d/epel.repo
+sudo sed -i -E "s#^metalink=https://mirrors\.fedoraproject\.org/metalink\?repo=(epel-([\$]releasever|[0-9]+)[^&-]*)&arch=[\$]basearch.*#metalink=https://mirrorlist.alicey.dev/metalink/epel?repo=\1\&arch=\$basearch#" /etc/yum.repos.d/epel.repo
+```
+
+`baseurl=` で特定のミラーに固定しているサーバでは、代わりに次を使います。
+
+```sh
+sudo sed -i -E 's#^baseurl=https?://.*/epel/([0-9]+|[$]releasever([$][{]stream[^/]*)?)/Everything/([$]basearch|x86_64)/?$#metalink=https://mirrorlist.alicey.dev/metalink/epel?repo=epel-\1\&arch=$basearch#' /etc/yum.repos.d/epel*.repo
 ```
 
 ### Ubuntu 22.04 / 24.04 / 26.04、Debian 12 / 13
 
 ```sh
-HOST=mirrorlist.alicey.dev
 . /etc/os-release
 sudo cp -a /etc/apt /root/apt.bak
 sudo sed -i -E \
-  -e "s#https?://([a-z]+\.)?(archive|security)\.ubuntu\.com/ubuntu/?#mirror+https://$HOST/apt/ubuntu/$VERSION_CODENAME#" \
-  -e "s#https?://(deb|security)\.debian\.org/debian-security/?#mirror+https://$HOST/apt/debian-security/$VERSION_CODENAME#" \
-  -e "s#https?://deb\.debian\.org/debian/?( |\$)#mirror+https://$HOST/apt/debian/$VERSION_CODENAME\1#" \
+  -e "s#https?://([a-z]+\.)?(archive|security)\.ubuntu\.com/ubuntu/?#mirror+https://mirrorlist.alicey.dev/apt/ubuntu/$VERSION_CODENAME#" \
+  -e "s#https?://(deb|security)\.debian\.org/debian-security/?#mirror+https://mirrorlist.alicey.dev/apt/debian-security/$VERSION_CODENAME#" \
+  -e "s#https?://deb\.debian\.org/debian/?( |\$)#mirror+https://mirrorlist.alicey.dev/apt/debian/$VERSION_CODENAME\1#" \
   $(ls /etc/apt/sources.list /etc/apt/sources.list.d/{ubuntu,debian}.sources 2>/dev/null)
 sudo apt update
 ```
@@ -163,7 +172,8 @@ Cloudflare のダッシュボードで `alicey.dev` を開き、WAF のカスタ
 既知の脆弱性の修正は、Renovate が7日を待たずに提案します。内容を確認してマージしてください。Renovate の版によっては、`.npmrc` の制限でロックファイルの更新に失敗します。その場合や手動で急ぐときは、そのパッケージだけを例外にして入れます。
 
 ```sh
-npm install <パッケージ名>@<版> --min-release-age-exclude=<パッケージ名>
+PKG=パッケージ名 VER=版   # 入れたいものに置き換える
+npm install "$PKG@$VER" --min-release-age-exclude="$PKG"
 ```
 
 ## 知っておくこと

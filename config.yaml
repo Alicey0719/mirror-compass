@@ -67,6 +67,7 @@ distros:
   ubuntu:
     type: deb
     releases:
+      focal: [focal, focal-updates, focal-security, focal-backports]
       jammy: [jammy, jammy-updates, jammy-security, jammy-backports]
       noble: [noble, noble-updates, noble-security, noble-backports]
       resolute: [resolute, resolute-updates, resolute-security, resolute-backports]
