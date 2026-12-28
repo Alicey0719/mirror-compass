@@ -2,7 +2,7 @@
   "name": "mirror-compass",
   "private": true,
   "type": "module",
-  "packageManager": "npm@11.21.3",
+  "packageManager": "npm@12.2.3",
   "devEngines": {
     "packageManager": {
       "name": "npm",
